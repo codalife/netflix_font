@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Font - TypeScript Examples</title>
+    <!-- Load opentype.js (required dependency) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+    <!-- Load our TypeScript-compiled library -->
+    <script src="../dist/netflix-font-browser.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #E50914;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 3rem;
+        }
+
+        .example {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid #333;
+        }
+
+        .example h2 {
+            color: #fff;
+            margin-top: 0;
+            border-bottom: 2px solid #E50914;
+            padding-bottom: 0.5rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: #222;
+            border-radius: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="color"],
+        select {
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .range-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .range-display input[type="range"] {
+            flex-grow: 1;
+        }
+
+        .range-display input[type="number"] {
+            width: 70px;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            background-color: #E50914;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #b8070f;
+        }
+
+        button:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+
+        .canvas-container {
+            border: 2px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #000;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .status {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .status.loading {
+            background-color: #2a2a00;
+            color: #ffff00;
+            border: 1px solid #444400;
+        }
+
+        .status.ready {
+            background-color: #002a00;
+            color: #00ff00;
+            border: 1px solid #004400;
+        }
+
+        .status.error {
+            background-color: #2a0000;
+            color: #ff4444;
+            border: 1px solid #440000;
+        }
+
+        .svg-output {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Netflix Font Renderer</h1>
+        <p class="subtitle">TypeScript Library Examples</p>
+
+        <!-- Example 1: Basic Usage -->
+        <div class="example">
+            <h2>Basic Example</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="basic-text">Text:</label>
+                    <input type="text" id="basic-text" value="NETFLIX" placeholder="Enter text">
+                </div>
+                <div class="control-group">
+                    <label for="basic-intensity">Curve Intensity:</label>
+                    <div class="range-display">
+                        <input type="range" id="basic-intensity" min="0" max="50" value="15">
+                        <input type="number" id="basic-intensity-num" min="0" max="50" value="15">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="basic-color">Color:</label>
+                    <input type="color" id="basic-color" value="#E50914">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="basic-debug" checked> Debug View
+                    </label>
+                </div>
+            </div>
+            <div id="basic-status" class="status loading">Loading font...</div>
+            <div class="canvas-container">
+                <canvas id="basic-canvas"></canvas>
+            </div>
+            <div class="button-group">
+                <button id="basic-render">Render</button>
+                <button id="basic-download-svg">Download SVG</button>
+            </div>
+        </div>
+
+        <!-- Example 2: Advanced Configuration -->
+        <div class="example">
+            <h2>Advanced Configuration</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="advanced-text">Text:</label>
+                    <input type="text" id="advanced-text" value="STREAMING" placeholder="Enter text">
+                </div>
+                <div class="control-group">
+                    <label for="advanced-font-size">Font Size:</label>
+                    <div class="range-display">
+                        <input type="range" id="advanced-font-size" min="50" max="300" value="120">
+                        <input type="number" id="advanced-font-size-num" min="50" max="300" value="120">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="advanced-intensity">Curve Intensity:</label>
+                    <div class="range-display">
+                        <input type="range" id="advanced-intensity" min="0" max="100" value="25">
+                        <input type="number" id="advanced-intensity-num" min="0" max="100" value="25">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="advanced-color">Color:</label>
+                    <input type="color" id="advanced-color" value="#00D4FF">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="advanced-debug"> Debug View
+                    </label>
+                </div>
+            </div>
+            <div id="advanced-status" class="status loading">Loading font...</div>
+            <div class="canvas-container">
+                <canvas id="advanced-canvas"></canvas>
+            </div>
+            <div class="button-group">
+                <button id="advanced-render">Render</button>
+                <button id="advanced-download-svg">Download SVG</button>
+                <button id="advanced-show-svg">Show SVG Code</button>
+            </div>
+            <div id="advanced-svg-output" class="svg-output" style="display: none;"></div>
+        </div>
+
+        <!-- Example 3: Multiple Instances -->
+        <div class="example">
+            <h2>Multiple Renderer Instances</h2>
+            <p>Demonstrating multiple renderers with different configurations running simultaneously.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h3>Instance 1</h3>
+                    <div class="canvas-container">
+                        <canvas id="multi-canvas-1"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3>Instance 2</h3>
+                    <div class="canvas-container">
+                        <canvas id="multi-canvas-2"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3>Instance 3</h3>
+                    <div class="canvas-container">
+                        <canvas id="multi-canvas-3"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global renderer instances
+        let basicRenderer, advancedRenderer, multiRenderers;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeBasicExample();
+            await initializeAdvancedExample();
+            await initializeMultiExample();
+        });
+
+        async function initializeBasicExample() {
+            const canvas = document.getElementById('basic-canvas');
+            const status = document.getElementById('basic-status');
+            const textInput = document.getElementById('basic-text');
+            const intensitySlider = document.getElementById('basic-intensity');
+            const intensityNum = document.getElementById('basic-intensity-num');
+            const colorInput = document.getElementById('basic-color');
+            const debugCheckbox = document.getElementById('basic-debug');
+            const renderBtn = document.getElementById('basic-render');
+            const downloadBtn = document.getElementById('basic-download-svg');
+
+            try {
+                // Create renderer instance with new TypeScript API
+                basicRenderer = new NetflixRenderer({
+                    canvas: canvas,
+                    fontSize: 150,
+                    textColor: colorInput.value,
+                    curveIntensity: parseInt(intensitySlider.value),
+                    debug: debugCheckbox.checked
+                });
+
+                // Wait for font to load
+                await basicRenderer.waitForReady();
+                status.textContent = 'Ready!';
+                status.className = 'status ready';
+                renderBtn.disabled = false;
+                downloadBtn.disabled = false;
+
+                // Initial render
+                await basicRenderer.render(textInput.value);
+
+            } catch (error) {
+                status.textContent = `Error: ${error.message}`;
+                status.className = 'status error';
+                console.error('Basic renderer error:', error);
+            }
+
+            // Event listeners
+            const updateBasicRenderer = async () => {
+                if (!basicRenderer.isReady()) return;
+                
+                basicRenderer.updateOptions({
+                    textColor: colorInput.value,
+                    curveIntensity: parseInt(intensitySlider.value),
+                    debug: debugCheckbox.checked
+                });
+                
+                try {
+                    await basicRenderer.render(textInput.value);
+                } catch (error) {
+                    console.error('Render error:', error);
+                }
+            };
+
+            // Sync sliders
+            intensitySlider.addEventListener('input', () => {
+                intensityNum.value = intensitySlider.value;
+                updateBasicRenderer();
+            });
+            
+            intensityNum.addEventListener('input', () => {
+                intensitySlider.value = intensityNum.value;
+                updateBasicRenderer();
+            });
+
+            textInput.addEventListener('input', updateBasicRenderer);
+            colorInput.addEventListener('change', updateBasicRenderer);
+            debugCheckbox.addEventListener('change', updateBasicRenderer);
+
+            renderBtn.addEventListener('click', updateBasicRenderer);
+            
+            downloadBtn.addEventListener('click', async () => {
+                if (!basicRenderer.isReady()) return;
+                try {
+                    const svg = await basicRenderer.getSVG(textInput.value);
+                    downloadSVG(svg, `${textInput.value.toLowerCase()}-basic.svg`);
+                } catch (error) {
+                    console.error('SVG generation error:', error);
+                }
+            });
+        }
+
+        async function initializeAdvancedExample() {
+            const canvas = document.getElementById('advanced-canvas');
+            const status = document.getElementById('advanced-status');
+            const textInput = document.getElementById('advanced-text');
+            const fontSizeSlider = document.getElementById('advanced-font-size');
+            const fontSizeNum = document.getElementById('advanced-font-size-num');
+            const intensitySlider = document.getElementById('advanced-intensity');
+            const intensityNum = document.getElementById('advanced-intensity-num');
+            const colorInput = document.getElementById('advanced-color');
+            const debugCheckbox = document.getElementById('advanced-debug');
+            const renderBtn = document.getElementById('advanced-render');
+            const downloadBtn = document.getElementById('advanced-download-svg');
+            const showSvgBtn = document.getElementById('advanced-show-svg');
+            const svgOutput = document.getElementById('advanced-svg-output');
+
+            try {
+                advancedRenderer = new NetflixRenderer({
+                    canvas: canvas,
+                    fontSize: parseInt(fontSizeSlider.value),
+                    textColor: colorInput.value,
+                    curveIntensity: parseInt(intensitySlider.value),
+                    debug: debugCheckbox.checked
+                });
+
+                await advancedRenderer.waitForReady();
+                status.textContent = 'Ready!';
+                status.className = 'status ready';
+                renderBtn.disabled = false;
+                downloadBtn.disabled = false;
+                showSvgBtn.disabled = false;
+
+                await advancedRenderer.render(textInput.value);
+
+            } catch (error) {
+                status.textContent = `Error: ${error.message}`;
+                status.className = 'status error';
+                console.error('Advanced renderer error:', error);
+            }
+
+            const updateAdvancedRenderer = async () => {
+                if (!advancedRenderer.isReady()) return;
+                
+                advancedRenderer.updateOptions({
+                    fontSize: parseInt(fontSizeSlider.value),
+                    textColor: colorInput.value,
+                    curveIntensity: parseInt(intensitySlider.value),
+                    debug: debugCheckbox.checked
+                });
+                
+                try {
+                    await advancedRenderer.render(textInput.value);
+                } catch (error) {
+                    console.error('Render error:', error);
+                }
+            };
+
+            // Sync sliders
+            fontSizeSlider.addEventListener('input', () => {
+                fontSizeNum.value = fontSizeSlider.value;
+                updateAdvancedRenderer();
+            });
+            
+            fontSizeNum.addEventListener('input', () => {
+                fontSizeSlider.value = fontSizeNum.value;
+                updateAdvancedRenderer();
+            });
+
+            intensitySlider.addEventListener('input', () => {
+                intensityNum.value = intensitySlider.value;
+                updateAdvancedRenderer();
+            });
+            
+            intensityNum.addEventListener('input', () => {
+                intensitySlider.value = intensityNum.value;
+                updateAdvancedRenderer();
+            });
+
+            textInput.addEventListener('input', updateAdvancedRenderer);
+            colorInput.addEventListener('change', updateAdvancedRenderer);
+            debugCheckbox.addEventListener('change', updateAdvancedRenderer);
+            renderBtn.addEventListener('click', updateAdvancedRenderer);
+            
+            downloadBtn.addEventListener('click', async () => {
+                if (!advancedRenderer.isReady()) return;
+                try {
+                    const svg = await advancedRenderer.getSVG(textInput.value);
+                    downloadSVG(svg, `${textInput.value.toLowerCase()}-advanced.svg`);
+                } catch (error) {
+                    console.error('SVG generation error:', error);
+                }
+            });
+
+            showSvgBtn.addEventListener('click', async () => {
+                if (!advancedRenderer.isReady()) return;
+                try {
+                    const svg = await advancedRenderer.getSVG(textInput.value);
+                    svgOutput.textContent = svg;
+                    svgOutput.style.display = svgOutput.style.display === 'none' ? 'block' : 'none';
+                } catch (error) {
+                    console.error('SVG generation error:', error);
+                }
+            });
+        }
+
+        async function initializeMultiExample() {
+            const configs = [
+                { text: 'MULTI', color: '#E50914', intensity: 10 },
+                { text: 'RENDER', color: '#00D4FF', intensity: 30 },
+                { text: 'DEMO', color: '#FFD700', intensity: 50 }
+            ];
+
+            multiRenderers = [];
+
+            for (let i = 0; i < 3; i++) {
+                const canvas = document.getElementById(`multi-canvas-${i + 1}`);
+                const config = configs[i];
+
+                try {
+                    const renderer = new NetflixRenderer({
+                        canvas: canvas,
+                        fontSize: 100,
+                        textColor: config.color,
+                        curveIntensity: config.intensity,
+                        debug: false
+                    });
+
+                    await renderer.waitForReady();
+                    await renderer.render(config.text);
+                    multiRenderers.push(renderer);
+
+                } catch (error) {
+                    console.error(`Multi renderer ${i + 1} error:`, error);
+                }
+            }
+        }
+
+        function downloadSVG(svgContent, filename) {
+            const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+
+</html>
