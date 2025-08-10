@@ -52,5 +52,6 @@ This project is a great proof-of-concept, but there are several areas for improv
 
 * **Performance Optimization**: For very long strings of text, the point-by-point distortion can be performance-intensive. Investigating optimizations could be valuable.
 * **Advanced Warping**: Explore non-linear distortion, where the amount of lift is not uniform but follows a gradient (e.g., points closer to the bottom are lifted more).
+* **Fancy annimation** Create Neflix style entry animation.
 
 To contribute, please fork the repository, create a new branch for your feature or bug fix, and submit a pull request with a clear description of your changes.

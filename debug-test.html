@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Netflix Font</title>
+</head>
+<body>
+    <h1>Debug Test</h1>
+    <div id="test-container"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+    <script src="./dist/netflix-font-browser.js"></script>
+    
+    <script>
+        console.log('Window object has:');
+        console.log('NetflixRenderer:', typeof window.NetflixRenderer);
+        console.log('NetflixLogo:', typeof window.NetflixLogo);  
+        console.log('NetflixLogoSVG:', typeof window.NetflixLogoSVG);
+        
+        if (typeof NetflixLogoSVG !== 'undefined') {
+            console.log('Testing NetflixLogoSVG...');
+            try {
+                const logo = new NetflixLogoSVG('TEST');
+                console.log('Created logo:', logo);
+                console.log('Logo element:', logo.element);
+                
+                if (logo.element) {
+                    document.getElementById('test-container').appendChild(logo.element);
+                    console.log('Appended to container');
+                } else {
+                    console.error('Logo element is null/undefined');
+                }
+            } catch (error) {
+                console.error('Error creating NetflixLogoSVG:', error);
+            }
+        } else {
+            console.error('NetflixLogoSVG is not available');
+        }
+        
+        // Test basic NetflixRenderer too
+        if (typeof NetflixRenderer !== 'undefined') {
+            console.log('Testing basic NetflixRenderer...');
+            const canvas = document.createElement('canvas');
+            const renderer = new NetflixRenderer({ canvas });
+            console.log('Basic renderer created:', renderer);
+        }
+    </script>
+</body>
+</html>

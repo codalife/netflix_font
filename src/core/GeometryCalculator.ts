@@ -31,7 +31,7 @@ export class GeometryCalculator {
             }
             
             // Create new path with distorted commands
-            const distortedPath = new (font.constructor as any).Path();
+            const distortedPath = new (global as any).opentype.Path();
             distortedPath.commands = distortedCommands;
             pathData.push(distortedPath.toPathData());
 

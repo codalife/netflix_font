@@ -1,90 +1,253 @@
-# Geometric Netflix Logo Renderer
+# Netflix Font
 
-A JavaScript library for creating a Netflix-style geometric text effect on an HTML5 Canvas.
+A powerful TypeScript library for creating Netflix-style curved text effects. Supports Canvas, SVG, and React components with full customization options.
 
-This library takes any string of text and applies a non-linear vertical distortion to the bottom third of the letters, creating a smooth, upward-arcing curve similar to the iconic Netflix logo. It uses `opentype.js` to parse font files for precise vector manipulation and provides a debug mode for visualizing the distortion.
+![Netflix Font Demo](https://via.placeholder.com/800x200/0f0f0f/E50914?text=NETFLIX+FONT)
 
----
+## ✨ Features
 
-## Features
+- 🎨 **Easy to Use**: Simple, intuitive API - just 2 lines of code to get started
+- ⚡ **High Performance**: Smart caching and geometry optimization
+- 🎯 **TypeScript**: Full type safety with IntelliSense support
+- 📱 **Responsive**: Auto-scaling SVGs and responsive canvas elements
+- ⚛️ **React Ready**: Dedicated React components with hooks support
+- 🎛️ **Customizable**: Full control over fonts, colors, curves, and effects
+- 📦 **Multiple Formats**: Canvas, SVG, and direct DOM elements
+- 🌐 **Browser Compatible**: Works in all modern browsers with CDN support
 
-* **Geometric Distortion**: Warps text along a mathematically calculated curve instead of using inaccurate CSS transforms.
-* **High-DPI Rendering**: Automatically scales the canvas for crisp, sharp results on Retina and other HiDPI displays.
-* **Configurable**: Easily adjust the curve intensity, font size, color, and more.
-* **Debug Mode**: A comprehensive debug view to visualize how the distortion is applied.
-* **SVG Export**: Export the final distorted logo as a clean, scalable SVG file.
+## 🚀 Quick Start
 
----
+### Installation
 
-## Getting Started
+```bash
+npm install netflix-font
+```
 
-Using the library is straightforward.
+### Basic Usage
 
-### 1. Include the Dependencies
+**Simple DOM elements:**
+```javascript
+import { NetflixLogoSVG } from 'netflix-font';
 
-In your HTML file, include `opentype.js` and the `netflix-logo-renderer.js` library.
+// Just 2 lines!
+const logo = new NetflixLogoSVG('Hello World');
+document.body.appendChild(logo.element);
+```
 
+**React components:**
+```jsx
+import { NetflixLogoSVG } from 'netflix-font/react';
+
+function App() {
+  return <NetflixLogoSVG text="Hello React" />;
+}
+```
+
+**Browser CDN:**
 ```html
-<!-- Required by the library -->
-<script src="[https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js](https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js)"></script>
-
-<!-- The renderer library -->
-<script src="./netflix-logo-renderer.js"></script>
-```
-
-### 2. Add a Canvas
-Add a `<canvas>` element to your HTML where you want the logo to be rendered.
-
-```HTML
-<canvas id="my-logo"></canvas>
-```
-
-### 3. Initialize the Renderer
-In a script tag, create a new instance of the `NetflixLogoRenderer` and pass it your canvas element and any configuration options.
-
-```HTML
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://unpkg.com/netflix-font/dist/netflix-font-browser.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const myCanvas = document.getElementById('my-logo');
-
-        const logoRenderer = new NetflixLogoRenderer({
-            canvas: myCanvas,
-            curveIntensity: 25,
-            debug: true
-        });
-
-        // Wait for the font to load, then render your text
-        setTimeout(() => {
-            logoRenderer.render("MY AWESOME LOGO");
-        }, 100);
-    });
+  const logo = new NetflixLogoSVG('Hello World');
+  document.body.appendChild(logo.element);
 </script>
 ```
 
-## Configuration
-You can customize the look and feel of the logo by passing a configuration object to the constructor.
+## 📚 API Reference
 
-| Option           |  Type   |                          Default |                    Description                     |
-| :--------------- | :-----: | -------------------------------: | :------------------------------------------------: |
-| `canvas`         | Element |                     **Required** |         The `<canvas>` element to draw on.         |
-| `fontUrl`        | String  | `.../TypoPRO-BebasNeue-Bold.ttf` |        URL to a `.ttf` or `.otf` font file.        |
-| `fontSize`       | Number  |                            `150` |              The font size in pixels.              |
-| `textColor`      | String  |                          #E50914 |          The color of the rendered text.           |
-| `curveIntensity` | Number  |                               15 | Controls the depth of the curve. Higher is deeper. |
-| `debug`          | Boolean |                            false |    Set to true to show the debug visualization.    |
+### NetflixLogoSVG (Recommended)
 
-## Exporting to SVG
-The library includes a handy `getSVG()` method to export the final result.
+Creates scalable SVG elements. Perfect for responsive designs.
 
-```JavaScript
-// After rendering, you can get the SVG string
-const svgCode = logoRenderer.getSVG("MY AWESOME LOGO");
+```javascript
+import { NetflixLogoSVG } from 'netflix-font';
 
-// You can then use this string to, for example, create a download link
-const blob = new Blob([svgCode], { type: 'image/svg+xml' });
-const url = URL.createObjectURL(blob);
-// ... create and click an <a> tag to download
+const logo = new NetflixLogoSVG('Your Text', {
+  fontSize: 150,           // Font size in pixels
+  color: '#E50914',        // Text color
+  curveIntensity: 15,      // Curve depth (0 = flat, 50+ = very curved)
+  fontUrl: 'custom.ttf',   // Custom font URL
+  debug: false,            // Show debug visualization
+  className: 'my-logo',    // CSS class name
+  style: {                 // Custom CSS styles
+    width: '100%',
+    maxWidth: '500px'
+  }
+});
+
+// Append to DOM
+document.body.appendChild(logo.element);
+
+// Update dynamically
+await logo.updateText('New Text');
+await logo.updateOptions({ color: '#00D4FF' });
+
+// Get SVG string
+const svgString = await logo.toSVG();
 ```
 
-## Contributing
-For more technical details on how the library works or to see how you can help improve it, please see the [CONTRIBUTING.md](./CONTRIBUTE.md) file.
+### NetflixLogo (Canvas)
+
+Creates canvas elements for pixel-perfect rendering.
+
+```javascript
+import { NetflixLogo } from 'netflix-font';
+
+const logo = new NetflixLogo('Your Text', {
+  fontSize: 150,
+  color: '#E50914',
+  curveIntensity: 15
+});
+
+document.body.appendChild(logo.element);
+```
+
+### React Components
+
+```jsx
+import { NetflixLogo, NetflixLogoSVG } from 'netflix-font/react';
+
+function MyComponent() {
+  const [text, setText] = useState('NETFLIX');
+  
+  return (
+    <div>
+      {/* SVG version (recommended) */}
+      <NetflixLogoSVG 
+        text={text}
+        fontSize={120}
+        color="#E50914"
+        curveIntensity={20}
+        onReady={() => console.log('Ready!')}
+        onError={(err) => console.error(err)}
+      />
+      
+      {/* Canvas version */}
+      <NetflixLogo 
+        text="Canvas Logo"
+        fontSize={100}
+        color="#00D4FF"
+      />
+    </div>
+  );
+}
+```
+
+## 🎨 Customization Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `fontSize` | `number` | `150` | Font size in pixels |
+| `color` | `string` | `#E50914` | Text color (any CSS color) |
+| `curveIntensity` | `number` | `15` | Curve depth (0-100+) |
+| `fontUrl` | `string` | Bebas Neue | Custom font URL (.ttf) |
+| `debug` | `boolean` | `false` | Show debug visualization |
+| `className` | `string` | `netflix-logo` | CSS class name |
+| `style` | `object` | `{}` | Custom CSS styles |
+
+## 🔧 Advanced Usage
+
+### Custom Fonts
+
+```javascript
+const logo = new NetflixLogoSVG('Custom Font', {
+  fontUrl: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxK.woff2'
+});
+```
+
+### Dynamic Updates
+
+```javascript
+const logo = new NetflixLogoSVG('Initial Text');
+
+// Update text only
+await logo.updateText('New Text');
+
+// Update multiple options
+await logo.updateOptions({
+  color: '#FFD700',
+  curveIntensity: 30,
+  fontSize: 200
+});
+
+// Batch update text and options
+await logo.update('Batch Update', {
+  color: '#00FF00',
+  curveIntensity: 45
+});
+```
+
+### Multiple Instances
+
+```javascript
+const logos = [
+  new NetflixLogoSVG('ONE', { color: '#E50914' }),
+  new NetflixLogoSVG('TWO', { color: '#00D4FF' }),
+  new NetflixLogoSVG('THREE', { color: '#FFD700' })
+];
+
+logos.forEach(logo => {
+  document.body.appendChild(logo.element);
+});
+```
+
+## 🎯 Use Cases
+
+- **Landing Pages**: Eye-catching hero text
+- **Logos & Branding**: Custom curved logo text
+- **React Apps**: Dynamic text effects
+- **Presentations**: Professional curved titles
+- **Marketing Materials**: Netflix-style branding
+- **Games & Apps**: Stylized UI text
+
+## 🌟 Examples
+
+Check out the `/examples` directory for:
+- [Simple API Examples](examples/simple-api.html) - Basic usage patterns
+- [Advanced Examples](examples/index.html) - Interactive demos
+- [React Examples](examples/react-example.jsx) - React component usage
+
+## 📖 Migration from v1
+
+If you're upgrading from v1, the new API is much simpler:
+
+```javascript
+// v1.x (old way)
+const canvas = document.createElement('canvas');
+const renderer = new NetflixRenderer({ canvas });
+await renderer.waitForReady();
+await renderer.render('Hello');
+document.body.appendChild(canvas);
+
+// v2.x (new way)
+const logo = new NetflixLogoSVG('Hello');
+document.body.appendChild(logo.element);
+```
+
+## 🛠️ Development
+
+```bash
+# Install dependencies
+npm install
+
+# Build the project
+npm run build
+
+# Watch for changes
+npm run dev
+
+# Clean build files
+npm run clean
+```
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read our [contributing guide](CONTRIBUTING.md) for details.
+
+---
+
+**Made with ❤️ for developers who want beautiful curved text effects**

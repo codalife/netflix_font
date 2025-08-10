@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Font - React Browser Example</title>
+
+    <!-- React CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- OpenType.js (required dependency) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+
+    <!-- Our Netflix Font library -->
+    <script src="../dist/netflix-font-browser.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #E50914;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 3rem;
+        }
+
+        .example {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid #333;
+        }
+
+        .example h2 {
+            color: #fff;
+            margin-top: 0;
+            border-bottom: 2px solid #E50914;
+            padding-bottom: 0.5rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: #222;
+            border-radius: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="color"],
+        select {
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .range-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .range-display input[type="range"] {
+            flex-grow: 1;
+        }
+
+        .range-display input[type="number"] {
+            width: 70px;
+        }
+
+        .result {
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 1rem 0;
+            background-color: #000;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .multi-logos {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .loading {
+            color: #888;
+            font-style: italic;
+        }
+
+        .error {
+            color: #ff4444;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Create React-style components that work with our browser library
+        const NetflixLogoReact = ({ text, fontSize = 150, color = '#E50914', curveIntensity = 15, onReady, onError }) => {
+            const containerRef = useRef(null);
+            const logoRef = useRef(null);
+            const [isReady, setIsReady] = useState(false);
+            const [error, setError] = useState(null);
+
+            useEffect(() => {
+                // This effect will run after the DOM element is created and ref is attached
+                if (containerRef.current) {
+                    setIsReady(false);
+                    setError(null);
+
+                    try {
+                        console.log('Available classes:', {
+                            NetflixRenderer: typeof NetflixRenderer,
+                            NetflixLogo: typeof NetflixLogo,
+                            NetflixLogoSVG: typeof NetflixLogoSVG
+                        });
+
+                        if (typeof NetflixLogoSVG === 'undefined') {
+                            throw new Error('NetflixLogoSVG is not available');
+                        }
+
+                        // If we have an existing logo, update it instead of replacing
+                        if (logoRef.current) {
+                            console.log('Updating existing logo');
+                            logoRef.current.update(text, {
+                                fontSize,
+                                color,
+                                curveIntensity
+                            }).then(() => {
+                                console.log('Logo updated successfully');
+                                setIsReady(true);
+                                setError(null);
+                                onReady && onReady();
+                            }).catch(err => {
+                                console.error('Logo update error:', err);
+                                setError(err.message);
+                                onError && onError(err.message);
+                            });
+                            return; // Exit early, don't create new logo
+                        }
+
+                        // Only clear and create new logo if we don't have one
+                        containerRef.current.innerHTML = '';
+
+                        const logo = new NetflixLogoSVG(text, {
+                            fontSize,
+                            color,
+                            curveIntensity,
+                            style: {
+                                maxWidth: '100%',
+                                height: 'auto'
+                            }
+                        });
+
+                        console.log('Created new logo:', logo);
+                        logoRef.current = logo;
+
+                        // Check if element was created
+                        if (logo.element) {
+                            console.log('Logo element created:', logo.element);
+                            containerRef.current.appendChild(logo.element);
+
+                            // The NetflixLogoSVG initializes asynchronously
+                            // We need to wait for it to finish rendering
+                            const checkForSVG = () => {
+                                const svgElement = logo.element.querySelector('svg');
+                                if (svgElement) {
+                                    console.log('SVG found, logo is ready');
+                                    setIsReady(true);
+                                    setError(null);
+                                    onReady && onReady();
+                                } else {
+                                    console.log('SVG not ready yet, checking again...');
+                                    setTimeout(checkForSVG, 100);
+                                }
+                            };
+
+                            // Start checking for SVG content
+                            setTimeout(checkForSVG, 100);
+
+                        } else {
+                            throw new Error('Logo element was not created');
+                        }
+
+                    } catch (err) {
+                        console.error('Error creating logo:', err);
+                        setError(err.message);
+                        onError && onError(err.message);
+                    }
+                }
+            }, [text, fontSize, color, curveIntensity]);
+
+            if (error) {
+                return React.createElement('div', { className: 'error' }, `Error: ${error}`);
+            }
+            debugger
+            // Always return the container div, and let useEffect populate it when ready
+            return React.createElement('div', {
+                ref: containerRef,
+                className: isReady ? '' : 'loading',
+                style: { minHeight: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+            }, !isReady && !error ? 'Loading font...' : null);
+        };
+
+        // Basic Example Component
+        const BasicExample = () => {
+            return React.createElement('div', { className: 'example' },
+                React.createElement('h2', null, 'Basic React Usage'),
+                React.createElement('div', { className: 'result' },
+                    React.createElement(NetflixLogoReact, {
+                        text: 'Hello React',
+                        fontSize: 120
+                    })
+                )
+            );
+        };
+
+        // Interactive Example Component
+        const InteractiveExample = () => {
+            const [text, setText] = useState('INTERACTIVE');
+            const [color, setColor] = useState('#E50914');
+            const [curveIntensity, setCurveIntensity] = useState(15);
+            const [fontSize, setFontSize] = useState(100);
+
+            return React.createElement('div', { className: 'example' },
+                React.createElement('h2', null, 'Interactive Example'),
+                React.createElement('div', { className: 'controls' },
+                    React.createElement('div', { className: 'control-group' },
+                        React.createElement('label', null, 'Text:'),
+                        React.createElement('input', {
+                            type: 'text',
+                            value: text,
+                            onChange: (e) => setText(e.target.value)
+                        })
+                    ),
+                    React.createElement('div', { className: 'control-group' },
+                        React.createElement('label', null, 'Font Size:'),
+                        React.createElement('div', { className: 'range-display' },
+                            React.createElement('input', {
+                                type: 'range',
+                                min: 50,
+                                max: 200,
+                                value: fontSize,
+                                onChange: (e) => setFontSize(Number(e.target.value))
+                            }),
+                            React.createElement('input', {
+                                type: 'number',
+                                min: 50,
+                                max: 200,
+                                value: fontSize,
+                                onChange: (e) => setFontSize(Number(e.target.value))
+                            })
+                        )
+                    ),
+                    React.createElement('div', { className: 'control-group' },
+                        React.createElement('label', null, 'Color:'),
+                        React.createElement('select', {
+                            value: color,
+                            onChange: (e) => setColor(e.target.value)
+                        },
+                            React.createElement('option', { value: '#E50914' }, 'Netflix Red'),
+                            React.createElement('option', { value: '#00D4FF' }, 'Blue'),
+                            React.createElement('option', { value: '#FFD700' }, 'Gold'),
+                            React.createElement('option', { value: '#00FF00' }, 'Green'),
+                            React.createElement('option', { value: '#FF6B6B' }, 'Pink'),
+                            React.createElement('option', { value: '#4ECDC4' }, 'Teal')
+                        )
+                    ),
+                    React.createElement('div', { className: 'control-group' },
+                        React.createElement('label', null, `Curve Intensity: ${curveIntensity}`),
+                        React.createElement('div', { className: 'range-display' },
+                            React.createElement('input', {
+                                type: 'range',
+                                min: 0,
+                                max: 50,
+                                value: curveIntensity,
+                                onChange: (e) => setCurveIntensity(Number(e.target.value))
+                            }),
+                            React.createElement('input', {
+                                type: 'number',
+                                min: 0,
+                                max: 50,
+                                value: curveIntensity,
+                                onChange: (e) => setCurveIntensity(Number(e.target.value))
+                            })
+                        )
+                    )
+                ),
+                React.createElement('div', { className: 'result' },
+                    React.createElement(NetflixLogoReact, {
+                        text: text,
+                        fontSize: fontSize,
+                        color: color,
+                        curveIntensity: curveIntensity,
+                        key: `${text}-${fontSize}-${color}-${curveIntensity}` // Force re-render when props change
+                    })
+                )
+            );
+        };
+
+        // Multiple Logos Example
+        const MultipleLogosExample = () => {
+            const logoConfigs = [
+                { text: 'REACT', color: '#61DAFB', curveIntensity: 10 },
+                { text: 'NETFLIX', color: '#E50914', curveIntensity: 25 },
+                { text: 'AWESOME', color: '#FFD700', curveIntensity: 40 }
+            ];
+
+            return React.createElement('div', { className: 'example' },
+                React.createElement('h2', null, 'Multiple Logo Instances'),
+                React.createElement('div', { className: 'result' },
+                    React.createElement('div', { className: 'multi-logos' },
+                        ...logoConfigs.map((config, index) =>
+                            React.createElement(NetflixLogoReact, {
+                                key: index,
+                                text: config.text,
+                                color: config.color,
+                                curveIntensity: config.curveIntensity,
+                                fontSize: 80
+                            })
+                        )
+                    )
+                )
+            );
+        };
+
+        // Comparison Example
+        const ComparisonExample = () => {
+            return React.createElement('div', { className: 'example' },
+                React.createElement('h2', null, 'Canvas vs SVG Comparison'),
+                React.createElement('div', { className: 'result' },
+                    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', width: '100%' } },
+                        React.createElement('div', { style: { textAlign: 'center' } },
+                            React.createElement('h3', { style: { color: '#fff', marginBottom: '1rem' } }, 'Canvas Version'),
+                            React.createElement('div', { id: 'canvas-comparison' }),
+                            React.createElement('p', { style: { fontSize: '0.9rem', color: '#888', marginTop: '1rem' } }, 'Pixel-perfect rendering')
+                        ),
+                        React.createElement('div', { style: { textAlign: 'center' } },
+                            React.createElement('h3', { style: { color: '#fff', marginBottom: '1rem' } }, 'SVG Version'),
+                            React.createElement(NetflixLogoReact, {
+                                text: 'SVG',
+                                fontSize: 100,
+                                color: '#00D4FF'
+                            }),
+                            React.createElement('p', { style: { fontSize: '0.9rem', color: '#888', marginTop: '1rem' } }, 'Scalable and lightweight')
+                        )
+                    )
+                )
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            // Add canvas logo for comparison after component mounts
+            // useEffect(() => {
+            //     const canvasContainer = document.getElementById('canvas-comparison');
+            //     if (canvasContainer && !canvasContainer.hasChildNodes()) {
+            //         const canvasLogo = new NetflixLogo('CANVAS', {
+            //             fontSize: 100,
+            //             color: '#E50914'
+            //         });
+            //         canvasContainer.appendChild(canvasLogo.element);
+            //     }
+            // }, []);
+
+            return React.createElement('div', { className: 'container' },
+                React.createElement('h1', null, 'Netflix Font React Examples'),
+                React.createElement('p', { className: 'subtitle' },
+                    'React components running in the browser with CDN libraries'
+                ),
+                React.createElement(BasicExample),
+                React.createElement(InteractiveExample),
+                React.createElement(MultipleLogosExample),
+                React.createElement(ComparisonExample),
+                React.createElement('div', {
+                    className: 'example',
+                    style: { textAlign: 'center' }
+                },
+                    React.createElement('h2', null, 'How It Works'),
+                    React.createElement('p', null, 'This example uses:'),
+                    React.createElement('ul', { style: { textAlign: 'left', display: 'inline-block' } },
+                        React.createElement('li', null, 'React 18 via CDN'),
+                        React.createElement('li', null, 'Babel standalone for JSX compilation'),
+                        React.createElement('li', null, 'Netflix Font browser bundle'),
+                        React.createElement('li', null, 'OpenType.js for font loading')
+                    ),
+                    React.createElement('p', null, 'In a real React app, you would use:'),
+                    React.createElement('div', {
+                        style: {
+                            backgroundColor: '#000',
+                            padding: '1rem',
+                            borderRadius: '4px',
+                            fontFamily: 'monospace',
+                            color: '#00ff00',
+                            marginTop: '1rem'
+                        }
+                    }, 'import { NetflixLogoSVG } from "netflix-font/react";')
+                )
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+
+</html>
